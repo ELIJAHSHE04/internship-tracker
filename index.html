@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Internship Tracker · PDP & FYPi</title>
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#dcd3f3;--surface:#ece6fa;--text:#1d1d1b;--muted:#5d5873;--line:#c3b8e3;
+  --due:#c8321e;--visit:#1f6feb;--task:#2f8f5b;--hol:#9a7b1c;--info:#7a5af8;--accent:#1d1d1b;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#141413;--surface:#1e1e1c;--text:#eeede8;--muted:#9c9a92;--line:#33322f;
+  --due:#ff6b55;--visit:#5b9bff;--task:#52c987;--hol:#d9b84a;--info:#a58cff;--accent:#eeede8;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#141413;--surface:#1e1e1c;--text:#eeede8;--muted:#9c9a92;--line:#33322f;
+  --due:#ff6b55;--visit:#5b9bff;--task:#52c987;--hol:#d9b84a;--info:#a58cff;--accent:#eeede8;color-scheme:dark}
+:root{--pdp:#e8751a;--fyp:#c2258f;--marks:#0f9aa8;--fyp2:#e58bb8;--v1:#1f6feb;--v2:#4f46e5;--v3:#0ea5c6;--v4:#9333ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pdp:#ff9d4d;--fyp:#f06bc0;--marks:#3fd0de;--fyp2:#f3a6cc;--v1:#5b9bff;--v2:#8b86ff;--v3:#4fd3ee;--v4:#c084fc}}
+:root[data-theme="dark"]{--pdp:#ff9d4d;--fyp:#f06bc0;--marks:#3fd0de;--fyp2:#f3a6cc;--v1:#5b9bff;--v2:#8b86ff;--v3:#4fd3ee;--v4:#c084fc}
+:root:root:root{--bg:#e2c7a8;--surface:#f1e0cb;--text:#2a170c;--muted:#6a4f3a;--line:#cfae88;--accent:#2a170c;color-scheme:light}
+h1{background:linear-gradient(90deg,var(--due),var(--pdp),var(--fyp),var(--v2),var(--marks));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.top .card:nth-child(1){border-top:4px solid var(--due)}
+.top .card:nth-child(2){border-top:4px solid var(--v2)}
+.top .card:nth-child(3){border-top:4px solid var(--marks)}
+#pbar{background:linear-gradient(90deg,var(--v1),var(--fyp),var(--pdp))!important}
+#dbar{background:linear-gradient(90deg,var(--marks),var(--task))!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.grid{display:grid;gap:14px}
+.top{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.big{font-size:30px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
+.small{font-size:13px;color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);margin-top:14px}
+@media(max-width:820px){.main{grid-template-columns:1fr}}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.calhead b{font-size:16px}
+button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.dow div{font-size:11px;color:var(--muted);text-align:center;padding:2px 0}
+.d{min-height:62px;border:1px solid var(--line);border-radius:8px;padding:4px;cursor:pointer;background:var(--bg);overflow:hidden;position:relative}
+.d.out{opacity:.35}
+.d.today{border:2px solid var(--accent)}
+.d.sel{outline:2px solid var(--visit);outline-offset:-1px}
+.d span{font-size:12px;font-weight:600}
+.dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.dot{width:7px;height:7px;border-radius:50%}
+.hol{background:color-mix(in srgb,var(--hol) 14%,var(--bg))}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.chip{font-size:12px;display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);cursor:pointer;user-select:none}
+.chip.off{opacity:.4}
+.ev{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:0}
+.ev .bd{width:4px;border-radius:4px;flex:none}
+.ev .t{font-weight:550}
+.ev .m{font-size:12px;color:var(--muted)}
+.ev input{margin-top:4px;flex:none}
+.done .t{text-decoration:line-through;color:var(--muted)}
+.tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;margin-left:6px}
+.sec{font-size:13px;font-weight:650;margin:0 0 6px}
+.note{font-size:12px;color:var(--muted);margin-top:18px}
+@media print{.chips,button{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Internship Tracker</h1>
+  <div class="sub">UTM Data Engineering · Cohort 8 · PDP & FYPi · 21 Sept 2026 – 28 June 2027</div>
+
+  <div class="grid top">
+    <div class="card"><div class="lbl">Next deadline</div><div class="big" id="nextDays">–</div><div class="small" id="nextTitle"></div></div>
+    <div class="card"><div class="lbl">Internship progress</div><div class="big" id="pct">–</div>
+      <div class="bar"><i id="pbar" style="width:0"></i></div><div class="small" id="pweek"></div></div>
+    <div class="card"><div class="lbl">Deadlines done</div><div class="big" id="donec">–</div>
+      <div class="bar"><i id="dbar" style="width:0;background:var(--task)"></i></div><div class="small">Tick them off in the list</div></div>
+  </div>
+
+  <div class="grid main">
+    <div class="card">
+      <div class="calhead">
+        <button id="prev" aria-label="Previous month">‹</button>
+        <b id="mtitle"></b>
+        <span><button id="todayBtn">Today</button> <button id="next" aria-label="Next month">›</button></span>
+      </div>
+      <div class="dow"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+      <div class="days" id="days"></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="card">
+      <div class="sec" id="sideTitle">Upcoming</div>
+      <div id="side"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="sec">All deadlines & submissions</div>
+    <div id="dueList"></div>
+  </div>
+
+  <p class="note">Dates copied from the coordinator’s workflow page (as of 27 Nov 2026). When the lecturer changes something, edit the <b>EVENTS</b> list at the top of the script — everything else updates itself.</p>
+</div>
+
+<script>
+// ===== EDIT HERE when the lecturer updates dates =====
+// type: due | visit | task | info | hol     end is optional (date range)
+var TYPES={due:{n:"Other deadline",c:"--due"},pdp:{n:"PDP deliverable",c:"--pdp"},fyp:{n:"FYPi deliverable",c:"--fyp"},marks:{n:"Marks deadline (IC/UC)",c:"--marks"},visit:{n:"Assessment / visit",c:"--visit"},task:{n:"Task period",c:"--task"},fyptask:{n:"FYPi task period",c:"--fyp2"},info:{n:"Info",c:"--info"},hol:{n:"Public holiday",c:"--hol"}};
+var EVENTS=[
+ {s:"2026-09-09",t:"Student briefing",type:"info"},
+ {s:"2026-09-21",t:"Official onboarding",type:"info"},
+ {s:"2026-09-22",t:"UC briefing",type:"info"},
+ {s:"2026-09-22",e:"2026-10-08",t:"Verify duty (ITS: student placement + IC confirm)",type:"task"},
+ {s:"2026-10-12",e:"2026-10-30",t:"Complete BLI-1D form, upload to GDrive",type:"task"},
+ {s:"2026-11-24",t:"PDP Technical Report Ch1–2: FIRST DRAFT (WBLMS)",type:"due"},
+ {s:"2026-11-28",t:"PDP Technical Report Ch1–2: FINAL (WBLMS)",type:"due"},
+ {s:"2026-11-30",e:"2026-12-06",t:"1st Assessment · physical visit (PDP)",type:"visit"},
+ {s:"2026-12-06",t:"1st assessment marks deadline (IC & UC)",type:"due"},
+ {s:"2026-12-07",e:"2026-12-18",t:"SECP4112 initial proposal prep + upload slides",type:"task"},
+ {s:"2026-12-21",e:"2026-12-24",t:"Proposal review & feedback (IC/UC)",type:"task"},
+ {s:"2026-12-28",e:"2027-01-01",t:"Confirm project title with UC",type:"task"},
+ {s:"2027-01-01",t:"Update project title in WBLMS",type:"due"},
+ {s:"2027-01-04",e:"2027-01-08",t:"Arrange presentation with IC, UC, Examiner",type:"task"},
+ {s:"2027-01-08",t:"Submit SECP4112 slides to WBLMS (1. Slide_Yourname.pdf)",type:"due"},
+ {s:"2027-01-25",e:"2027-01-30",t:"2nd Assessment · physical visit (PDP + SECP4112, 10–15 min)",type:"visit"},
+ {s:"2027-02-03",t:"2nd assessment marks deadline (IC & UC)",type:"due"},
+ {s:"2027-03-01",t:"SECP4223 DRAFT proposal to IC & UC",type:"due"},
+ {s:"2027-03-21",t:"SECP4223 FINAL DRAFT to UC & IC (+Turnitin, plagiarism form)",type:"due"},
+ {s:"2027-04-02",t:"Upload FINAL SECP4223 proposal to WBLMS",type:"due"},
+ {s:"2027-04-05",e:"2027-04-30",t:"3rd Assessment · online (30 min: 20 + 10 Q&A)",type:"visit"},
+ {s:"2027-05-02",t:"3rd assessment marks deadline (IC, UC, Examiner)",type:"due"},
+ {s:"2027-05-28",t:"SECP4234 DRAFT report to IC & UC",type:"due"},
+ {s:"2027-06-05",t:"SECP4234 FINAL DRAFT to UC (+Turnitin, plagiarism form)",type:"due"},
+ {s:"2027-06-14",e:"2027-06-25",t:"4th Assessment · last physical visit (40 min: 30 + 10)",type:"visit"},
+ {s:"2027-06-15",t:"Final SECP4235 + SECP4234 to WBLMS — NO EXTENSION",type:"due"},
+ {s:"2027-06-28",t:"Internship ends",type:"info"},
+ {s:"2027-07-05",e:"2027-07-07",t:"Graduation notes window",type:"task"},
+ {s:"2027-07-07",t:"Final signed thesis SECP4234 due (1_4234_Final Project Report)",type:"due"},
+ {s:"2027-07-11",t:"4th assessment marks deadline (IC, UC, Examiner)",type:"due"},
+ {s:"2026-11-08",t:"Deepavali",type:"hol"},
+ {s:"2026-12-25",t:"Christmas Day",type:"hol"},
+ {s:"2027-01-01",t:"New Year’s Day (KL only)",type:"hol"},
+ {s:"2027-02-01",t:"Federal Territory Day (KL)",type:"hol"},
+ {s:"2027-02-06",e:"2027-02-08",t:"Chinese New Year",type:"hol"},
+ {s:"2027-03-10",e:"2027-03-11",t:"Hari Raya Aidilfitri",type:"hol"}
+];
+var START="2026-09-21", END="2027-06-28";
+EVENTS.forEach(function(e){var c=e.type;
+  if(e.type==="due"){if(/marks/i.test(e.t))c="marks";else if(/SECP|thesis|title/i.test(e.t))c="fyp";else if(/PDP/.test(e.t))c="pdp"}
+  else if(e.type==="task"&&/SECP|title|proposal/i.test(e.t))c="fyptask";
+  e.cat=c});
+function col(e){if(e.cat==="visit"){var m={"1":"--v1","2":"--v2","3":"--v3","4":"--v4"}[e.t.charAt(0)];if(m)return "var("+m+")"}return "var("+TYPES[e.cat].c+")"}
+// =====================================================
+
+function P(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
+function F(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var MONF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function fmt(s){var d=P(s);return d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear()}
+function rng(ev){return ev.e&&ev.e!==ev.s?fmt(ev.s)+" – "+fmt(ev.e):fmt(ev.s)}
+var today=new Date();today.setHours(0,0,0,0);
+var todayS=F(today);
+function dd(a,b){return Math.round((P(b)-P(a))/864e5)}
+function key(ev){return ev.s+"|"+ev.t}
+
+var done={};
+try{done=JSON.parse(localStorage.getItem("itrack_done")||"{}")}catch(e){done={}}
+function save(){try{localStorage.setItem("itrack_done",JSON.stringify(done))}catch(e){}}
+
+var hidden={};
+var view=new Date(today.getFullYear(),today.getMonth(),1);
+var sel=todayS;
+
+function on(ev,day){return ev.s<=day&&day<=(ev.e||ev.s)}
+function dayEvents(day){return EVENTS.filter(function(e){return on(e,day)&&!hidden[e.cat]})}
+
+function evHTML(ev,withCheck){
+  var c=col(ev);
+  var chk=withCheck&&ev.type==="due"?'<input type="checkbox" data-k="'+key(ev).replace(/"/g,"&quot;")+'"'+(done[key(ev)]?" checked":"")+'>':"";
+  var left=dd(todayS,ev.e||ev.s);
+  var tag="";
+  if(ev.type==="due"&&!done[key(ev)]){
+    tag=left<0?'<span class="tag" style="color:var(--due);border:1px solid var(--due)">overdue</span>':
+        left===0?'<span class="tag" style="background:var(--due);color:#fff">today</span>':
+        left<=7?'<span class="tag" style="color:var(--due);border:1px solid var(--due)">'+left+'d left</span>':"";
+  }
+  return '<div class="ev'+(done[key(ev)]?" done":"")+'">'+chk+'<div class="bd" style="background:'+c+'"></div><div><div class="t">'+ev.t+tag+'</div><div class="m">'+rng(ev)+" · "+TYPES[ev.cat].n+'</div></div></div>';
+}
+
+function renderCal(){
+  document.getElementById("mtitle").textContent=MONF[view.getMonth()]+" "+view.getFullYear();
+  var first=new Date(view.getFullYear(),view.getMonth(),1);
+  var off=(first.getDay()+6)%7;
+  var start=new Date(first);start.setDate(1-off);
+  var h="";
+  for(var i=0;i<42;i++){
+    var d=new Date(start);d.setDate(start.getDate()+i);
+    var s=F(d),evs=dayEvents(s);
+    var isHol=evs.some(function(e){return e.type==="hol"});
+    var nt=evs.filter(function(e){return e.type!=="hol"})[0];
+    var tint=nt?' style="background:color-mix(in srgb,'+col(nt)+' 18%,var(--bg))"':"";
+    var dots=evs.slice(0,6).map(function(e){return '<i class="dot" style="background:'+col(e)+'"></i>'}).join("");
+    h+='<div class="d'+(d.getMonth()!==view.getMonth()?" out":"")+(s===todayS?" today":"")+(s===sel?" sel":"")+(isHol?" hol":"")+'" data-d="'+s+'"'+tint+'><span>'+d.getDate()+'</span><div class="dots">'+dots+'</div></div>';
+  }
+  document.getElementById("days").innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll(".d"),function(el){
+    el.onclick=function(){sel=el.getAttribute("data-d");renderCal();renderSide()};
+  });
+}
+function renderChips(){
+  document.getElementById("chips").innerHTML=Object.keys(TYPES).map(function(k){
+    return '<span class="chip'+(hidden[k]?" off":"")+'" data-t="'+k+'"><i class="dot" style="background:var('+TYPES[k].c+')"></i>'+TYPES[k].n+'</span>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(el){
+    el.onclick=function(){var k=el.getAttribute("data-t");hidden[k]=!hidden[k];renderChips();renderCal();renderSide()};
+  });
+}
+function renderSide(){
+  var evs=dayEvents(sel);
+  var title,html;
+  if(sel!==todayS||evs.length){
+    title=fmt(sel);
+    html=evs.length?evs.map(function(e){return evHTML(e,true)}).join(""):'<div class="small">Nothing on this day.</div>';
+    if(sel!==todayS)html+='<div style="margin-top:10px"><button id="clr">Show upcoming</button></div>';
+  }
+  if(sel===todayS&&!evs.length||false){}
+  if(sel===todayS&&!evs.length){
+    title="Upcoming";
+    var up=EVENTS.filter(function(e){return !hidden[e.cat]&&e.type!=="hol"&&(e.e||e.s)>=todayS}).sort(function(a,b){return a.s<b.s?-1:1}).slice(0,6);
+    html=up.map(function(e){return evHTML(e,true)}).join("");
+  }
+  document.getElementById("sideTitle").textContent=title;
+  document.getElementById("side").innerHTML=html;
+  var c=document.getElementById("clr");if(c)c.onclick=function(){sel=todayS;renderCal();renderSide()};
+  bindChecks();
+}
+function renderDue(){
+  var dues=EVENTS.filter(function(e){return e.type==="due"}).sort(function(a,b){return a.s<b.s?-1:1});
+  document.getElementById("dueList").innerHTML=dues.map(function(e){return evHTML(e,true)}).join("");
+  bindChecks();
+}
+function bindChecks(){
+  Array.prototype.forEach.call(document.querySelectorAll("input[data-k]"),function(el){
+    el.onchange=function(){var k=el.getAttribute("data-k");if(el.checked)done[k]=1;else delete done[k];save();refresh()};
+  });
+}
+function stats(){
+  var total=dd(START,END),el=Math.max(0,Math.min(total,dd(START,todayS)));
+  var pct=Math.round(el/total*100);
+  document.getElementById("pct").textContent=pct+"%";
+  document.getElementById("pbar").style.width=pct+"%";
+  var wk=Math.floor(dd(START,todayS)/7)+1;
+  document.getElementById("pweek").textContent=todayS<START?"Starts "+fmt(START):todayS>END?"Internship ended":"Week "+wk+" of 40";
+  var dues=EVENTS.filter(function(e){return e.type==="due"});
+  var n=dues.filter(function(e){return done[key(e)]}).length;
+  document.getElementById("donec").textContent=n+" / "+dues.length;
+  document.getElementById("dbar").style.width=(n/dues.length*100)+"%";
+  var nx=dues.filter(function(e){return !done[key(e)]&&e.s>=todayS}).sort(function(a,b){return a.s<b.s?-1:1})[0];
+  if(nx){var l=dd(todayS,nx.s);document.getElementById("nextDays").textContent=l===0?"Today":l+" day"+(l>1?"s":"");
+    document.getElementById("nextTitle").textContent=nx.t+" · "+fmt(nx.s)}
+  else{document.getElementById("nextDays").textContent="All clear";document.getElementById("nextTitle").textContent=""}
+}
+function refresh(){stats();renderCal();renderSide();renderDue()}
+
+document.getElementById("prev").onclick=function(){view.setMonth(view.getMonth()-1);renderCal()};
+document.getElementById("next").onclick=function(){view.setMonth(view.getMonth()+1);renderCal()};
+document.getElementById("todayBtn").onclick=function(){view=new Date(today.getFullYear(),today.getMonth(),1);sel=todayS;renderCal();renderSide()};
+renderChips();refresh();
+</script>
+</body>
+</html>
